@@ -1,24 +1,53 @@
-# 万物入画 · 即梦客户端适配器
+# 万物入画 · 即梦版
 
-感谢 [andyhuo520](https://github.com/andyhuo520) 创作 [Ink in Motion / 万物入画](https://github.com/andyhuo520/ink-in-motion)。本仓库独立维护生成客户端和本地构建工具。上游未见明确的再分发许可，构建时请使用自己的原版检出。不要提交构建目录、原版素材和账号数据。
+用即梦全能画布 CLI 运行 [andyhuo520 的《万物入画》](https://github.com/andyhuo520/ink-in-motion)。保留原作的创作方法、分镜和后期工具，将生成任务交给即梦画布。
 
-## 构建与检查
+## 鹤舞朝阳
 
-需要 Python 3.10+、Git 和已安装的 dreamina-canvas。本地验证使用 Windows CLI 1.4.1。原版后期依赖另行沿用，包括 FFmpeg、ffprobe。
+[**下载 90 秒长镜头版**](https://github.com/teavamc/ink-in-motion-jimeng/releases/download/films-v1/crane-90s-720p.mp4)　·　[**下载 45 秒原节奏版**](https://github.com/teavamc/ink-in-motion-jimeng/releases/download/films-v1/crane-45s-720p.mp4)　·　[全部成片](https://github.com/teavamc/ink-in-motion-jimeng/releases/tag/films-v1)
+
+[![鹤舞朝阳，90 秒版加速节选](docs/crane-preview.gif)](https://github.com/teavamc/ink-in-motion-jimeng/releases/tag/films-v1)
+
+*上图为加速节选。两支完整 MP4 均含原生声音与片尾行楷题字，1280 × 720，24 fps。*
+
+一滴朱砂点醒纸上的鹤。它飞过青花瓷盘、苏绣松林和描金折扇，钻进青绿山水，衔起一颗红珠，回到宣纸上点出朝阳。
+
+两次拍摄共用[原作者提供的五张关键帧和四段分镜](https://github.com/andyhuo520/ink-in-motion/tree/062ac4af3706a64ad34748feb392d62b3543b416/examples/crane)。90 秒版将每段动作的时间点翻倍，再用 Seedance 2.6 重新生成四段。两版都保留了第一次生成的结果。
+
+| 版本 | 纸上起飞 | 苏绣入扇 | 金鹤入画 | 衔珠点日 | 实测积分 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 90 秒 | 24 秒 | 20 秒 | 22 秒 | 24 秒 | 2340 |
+| 45 秒 | 12 秒 | 10 秒 | 11 秒 | 12 秒 | 1170 |
+
+积分按当次账号报价记录，未包含重新生成底图的费用。可对比开场的朱砂落点，以及瓷羽转为绣线的速度。90 秒版约 50 秒处有短暂近黑场。
+
+## 本地安装
+
+准备 Python 3.10+、Git 和已加入 PATH 的即梦全能画布 CLI。实测环境为 Windows PowerShell、Python 3.12、dreamina-canvas 1.4.1。使用时同时加载官方 dreamina-canvas-cli Skill。
 
 ~~~powershell
+git clone https://github.com/teavamc/ink-in-motion-jimeng.git
+cd ink-in-motion-jimeng
 git clone https://github.com/andyhuo520/ink-in-motion.git ../ink-in-motion
 git -C ../ink-in-motion checkout 062ac4af3706a64ad34748feb392d62b3543b416
 py -3 -X utf8 build.py ../ink-in-motion
 py -3 -X utf8 verify.py ../ink-in-motion
 ~~~
 
-生成目录为 build/ink-in-motion-jimeng，可作为本地 Skill 加载。构建不会修改上游，已有输出目录时会停止。verify.py 用上游白鹤样例的五张关键帧提示词和四段镜头分别检查图片、HappyWan 与 Seedance 视频命令，不上传、不生成。其余创作参考和后期脚本按字节比对。
+将生成的 `build/ink-in-motion-jimeng` 目录放入 Agent 的技能目录。构建保留上游检出，遇到已有输出目录会停止。验证脚本检查白鹤示例的 13 条 CLI 命令和上游文件一致性，不上传、不生成、不扣费。
 
-## 适配范围
+## 试拍
 
-仅替换 scripts/task.py 和两处生成入口说明，调整 Skill 标识避免同名冲突。继续由原版决定故事、材质、镜头时长、题字与后期。默认 45 秒、24 fps、HappyWan 720p。指定 Seedance 2.6 时使用 seedance，单段 4 至 30 秒。原版 assemble.py 固定 45 秒，非标准时长可直接在即梦创建时间轴。详见 [客户端说明](client.md)。
+加载技能后可直接说：
 
-预演不能证明远端权限、模型效果和扣费恢复流程。图片参考的风格控制、不可用的 MAGI-2 和旧任务恢复存在差异，请为新客户端使用独立工作目录。原版保留的品牌署名规则在公开交付前需核实。
+> 用 $ink-in-motion-jimeng 拍《鹤舞朝阳》。复用上游 examples/crane 的五张图和四段提示词，新建即梦画布，使用 Seedance 2.6、720p，按 12、10、11、12 秒分段，先给我报价。
 
-experiments/moon 仅归档早期十秒试拍原型，不参与构建。
+未指定模型时沿用上游 HappyWan 720p。详见[模型映射、报价与任务恢复](client.md)。即梦参考图控制与原平台有差异，MAGI-2 需走手动方案。
+
+后期需要 FFmpeg、ffprobe、Pillow、NumPy 和可用的中文字体。原版 assemble.py 固定 45 秒、1080 帧。上面展示的 90 秒版另用了本地合片副本，改为 2160 帧，题字从 84.3 秒开始。也可以在即梦时间轴拼接。
+
+## 致谢与许可
+
+感谢 [andyhuo520](https://github.com/andyhuo520) 创作并分享 [Ink in Motion / 万物入画](https://github.com/andyhuo520/ink-in-motion) 和《鹤舞朝阳》示例。本项目是独立的社区适配版。
+
+本仓库自行编写的客户端与构建代码采用 [MIT 许可](LICENSE)。上游仓库在所用版本未标明再分发许可，本仓库不打包上游 Skill、原始素材或构建产物。示例成片和预览仅作效果展示，不包含在代码许可内。
