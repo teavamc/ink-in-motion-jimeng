@@ -1,37 +1,24 @@
-# 借月 · Ink in Motion for Jimeng
+# 万物入画 · 即梦客户端适配器
 
-一滴墨从枯苇上落下来，游成一尾鱼。它穿过水里的月亮，尾尖勾走一线月光。
+感谢 [andyhuo520](https://github.com/andyhuo520) 创作 [Ink in Motion / 万物入画](https://github.com/andyhuo520/ink-in-motion)。本仓库独立维护生成客户端和本地构建工具。上游未见明确的再分发许可，构建时请使用自己的原版检出。不要提交构建目录、原版素材和账号数据。
 
-这是一个面向即梦全能画布的水墨短片 Skill 原型。感谢 [andyhuo520](https://github.com/andyhuo520) 的 [万物入画 · Ink in Motion](https://github.com/andyhuo520/ink-in-motion) 带来的创作启发。参考版本为 062ac4a。本项目由独立编写的 Skill、命令生成脚本和原创样例组成，未收录上游源码、提示词或素材，与原作者及即梦官方无隶属关系。
+## 构建与检查
 
-## 本地预演
-
-需要 Python 3.10+ 和可从 PATH 调用的 dreamina-canvas。开发时使用 Windows CLI 1.4.1。可把 skills/ink-jimeng 目录放进 Agent 的技能目录，配合官方 dreamina-canvas-cli 使用。也可以在仓库根目录直接运行。
+需要 Python 3.10+、Git 和已安装的 dreamina-canvas。本地验证使用 Windows CLI 1.4.1。原版后期依赖另行沿用，包括 FFmpeg、ffprobe。
 
 ~~~powershell
-py -3 -m unittest discover -s tests
-$tool = "skills/ink-jimeng/scripts/ink.py"
-$plan = "skills/ink-jimeng/examples/moon.json"
-py -3 $tool $plan
+git clone https://github.com/andyhuo520/ink-in-motion.git ../ink-in-motion
+git -C ../ink-in-motion checkout 062ac4af3706a64ad34748feb392d62b3543b416
+py -3 -X utf8 build.py ../ink-in-motion
+py -3 -X utf8 verify.py ../ink-in-motion
 ~~~
 
-《借月》由三张 2K 静帧和两段 5 秒 720p 视频组成。K0 文生图，K1、K2 依次图生图。V0 从 K0 到 K1，V1 从 K1 到 K2。预演用模拟引用调用 CLI 的 --dry-run，不联网生成、不写画布。通过只代表参数结构有效。实际模型、账号权限和积分以服务端为准。
+生成目录为 build/ink-in-motion-jimeng，可作为本地 Skill 加载。构建不会修改上游，已有输出目录时会停止。verify.py 用上游白鹤样例的五张关键帧提示词和四段镜头分别检查图片、HappyWan 与 Seedance 视频命令，不上传、不生成。其余创作参考和后期脚本按字节比对。
 
-## 保存单个草稿
+## 适配范围
 
-确认目标画布后，将下面的变量替换成真实项目 UUID。每次执行会新增节点。脚本没有运行生成或支付积分的开关。
+仅替换 scripts/task.py 和两处生成入口说明，调整 Skill 标识避免同名冲突。继续由原版决定故事、材质、镜头时长、题字与后期。默认 45 秒、24 fps、HappyWan 720p。指定 Seedance 2.6 时使用 seedance，单段 4 至 30 秒。原版 assemble.py 固定 45 秒，非标准时长可直接在即梦创建时间轴。详见 [客户端说明](client.md)。
 
-~~~powershell
-$project = "替换为项目UUID"
-py -3 $tool $plan --draft K0 --project $project
-~~~
+预演不能证明远端权限、模型效果和扣费恢复流程。图片参考的风格控制、不可用的 MAGI-2 和旧任务恢复存在差异，请为新客户端使用独立工作目录。原版保留的品牌署名规则在公开交付前需核实。
 
-在即梦运行并验收 K0 后，将其节点 ID 写入 refs.local.json，例如 {"K0":"node_example"}。依次添加通过的关键帧，保留原有条目。用对应编号创建后续节点。
-
-~~~powershell
-py -3 $tool $plan --draft K1 --project $project --refs refs.local.json
-# K1 生成并登记后即可保存第一段视频草稿
-py -3 $tool $plan --draft V0 --project $project --refs refs.local.json
-~~~
-
-生成、审片、下载与剪接由 Agent 按 [Skill](skills/ink-jimeng/SKILL.md) 分阶段完成。脚本仅处理线性分镜，样例视频时长限制为每段 4 至 15 秒。暂未验证真实生成效果。
+experiments/moon 仅归档早期十秒试拍原型，不参与构建。
