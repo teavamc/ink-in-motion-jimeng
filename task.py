@@ -24,6 +24,21 @@ def api(*args):
     return r["data"]
 
 
+def extension(path, hint):
+    # Some operation receipts omit the media format.
+    with path.open("rb") as stream:
+        header = stream.read(16)
+    if header[4:8] == b"ftyp":
+        return "mov" if header[8:12] == b"qt  " else "mp4"
+    if header.startswith(bytes.fromhex("ffd8ff")):
+        return "jpg"
+    if header.startswith(bytes.fromhex("89504e470d0a1a0a")):
+        return "png"
+    if header[8:12] == b"WEBP":
+        return "webp"
+    return hint.lower() if hint and hint.isalnum() else "original"
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("kind", choices=MODELS, nargs="?", default="happywan")
@@ -135,12 +150,11 @@ def main():
                                           for v in data["resources"]])
     files = []
     for i, (rid, fmt) in enumerate(job["resources"]):
-        ext = fmt.lower() if fmt and fmt.isalnum() else "original"
-        dest = target / f"{i}.{ext}"
         temp = target / f".{i}.part"
         api("resource", "download", rid, *project, "--output", temp)
         if not temp.stat().st_size:
             raise SystemExit("下载为空")
+        dest = target / f"{i}.{extension(temp, fmt)}"
         temp.replace(dest)
         files.append(dest.name)
         print(dest)
